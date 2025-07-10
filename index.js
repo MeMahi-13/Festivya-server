@@ -22,7 +22,7 @@ const client = new MongoClient(uri, {
 
 async function run() {
     try {
-        // Connect the client to the server	(optional starting in v4.7)
+    
         await client.connect();
 
         const serviceCollection = client.db('festivya-1').collection('services');
@@ -30,16 +30,7 @@ async function run() {
 
         // getservices
 
-        app.get('/services', async (req, res) => {
-            const email = req.query.email;
-            const query = {};
-            if (email) {
-                query.providerEmail = email;
-            }
-            const cursor = serviceCollection.find(query);
-            const result = await cursor.toArray()
-            res.send(result);
-        })
+        
 
         app.get('/services/:id', async (req, res) => {
             const id = req.params.id;
