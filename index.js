@@ -77,20 +77,44 @@ async function run() {
 
         })
 
-        app.patch('/services/:id', async (req, res) => {
-            const { id } = req.params;
-            const updatedData = req.body;
-            try {
-                const result = await serviceCollection.updateOne(
-                    { _id: new ObjectId(id) },
-                    { $set: updatedData }
-                );
-                res.json(result);
-            } catch (error) {
-                console.error('Error updating service:', error);
-                res.status(500).json({ error: 'Failed to update service' });
-            }
-        });
+      const { ObjectId } = require('mongodb');
+
+app.patch('/services/:id', async (req, res) => {
+  const { id } = req.params;
+
+  // Validate ObjectId
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({ error: 'Invalid service ID format' });
+  }
+
+  const updatedData = req.body;
+
+  // Optional: Only allow certain fields to be updated
+  const allowedFields = ['serviceName', 'price', 'area', 'description', 'serviceImage', 'providerImage'];
+  const safeUpdate = {};
+  for (const key of allowedFields) {
+    if (updatedData[key] !== undefined) {
+      safeUpdate[key] = updatedData[key];
+    }
+  }
+
+  try {
+    const result = await serviceCollection.updateOne(
+      { _id: new ObjectId(id) },
+      { $set: safeUpdate }
+    );
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({ error: 'Service not found' });
+    }
+
+    res.json({ message: 'Service updated', modifiedCount: result.modifiedCount });
+  } catch (error) {
+    console.error('Error updating service:', error);
+    res.status(500).json({ error: 'Failed to update service' });
+  }
+});
+
 
         // Update booking status
         app.patch('/bookings/:id', async (req, res) => {
