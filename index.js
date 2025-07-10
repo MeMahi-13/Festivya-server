@@ -101,7 +101,35 @@ async function run() {
                 return res.status(400).json({ error: 'Invalid status value' });
             }
 
-         
+            try {
+                const result = await bookingCollection.updateOne(
+                    { _id: new ObjectId(id) },
+                    { $set: { serviceStatus } }
+                );
+
+                if (result.matchedCount === 0) {
+                    return res.status(404).json({ error: 'Booking not found' });
+                }
+
+                res.json({ message: 'Service status updated', modifiedCount: result.modifiedCount });
+            } catch (error) {
+                console.error('Error updating booking status:', error);
+                res.status(500).json({ error: 'Internal Server Error' });
+            }
+        });
+
+
+
+        // Delete service
+        app.delete('/services/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) }
+            const result = await serviceCollection.deleteOne(query);
+            res.send(result);
+        });
+
+
+
 
 
         // Send a ping to confirm a successful connection
