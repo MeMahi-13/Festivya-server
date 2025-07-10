@@ -30,7 +30,16 @@ async function run() {
 
         // getservices
 
-        
+        app.get('/services', async (req, res) => {
+            const email = req.query.email;
+            const query = {};
+            if (email) {
+                query.providerEmail = email;
+            }
+            const cursor = serviceCollection.find(query);
+            const result = await cursor.toArray()
+            res.send(result);
+        })
 
         app.get('/services/:id', async (req, res) => {
             const id = req.params.id;
