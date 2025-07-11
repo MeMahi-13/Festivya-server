@@ -118,12 +118,17 @@ async function run() {
 
 
         // Delete service
-        app.delete('/services/:id', async (req, res) => {
-            const id = req.params.id;
-            const query = { _id: new ObjectId(id) }
-            const result = await serviceCollection.deleteOne(query);
-            res.send(result);
-        });
+  app.delete('/services/:id', async (req, res) => {
+  console.log('Attempting DELETE:', req.params.id);
+  if (!ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid ID' });
+  }
+  const result = await serviceCollection.deleteOne({ _id: new ObjectId(req.params.id) });
+  if (result.deletedCount === 0) {
+    return res.status(404).json({ error: 'Service not found' });
+  }
+  res.status(204).send();
+});
 
 
 
