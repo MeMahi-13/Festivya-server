@@ -22,7 +22,7 @@ const client = new MongoClient(uri, {
 
 async function run() {
     try {
-    
+        // Connect the client to the server	(optional starting in v4.7)
         await client.connect();
 
         const serviceCollection = client.db('festivya-1').collection('services');
@@ -77,44 +77,17 @@ async function run() {
 
         })
 
-      const { ObjectId } = require('mongodb');
-
-app.patch('/services/:id', async (req, res) => {
+       app.patch('/services/:id', async (req, res) => {
   const { id } = req.params;
-
-  // Validate ObjectId
-  if (!ObjectId.isValid(id)) {
-    return res.status(400).json({ error: 'Invalid service ID format' });
-  }
-
   const updatedData = req.body;
-
-  // Optional: Only allow certain fields to be updated
-  const allowedFields = ['serviceName', 'price', 'area', 'description', 'serviceImage', 'providerImage'];
-  const safeUpdate = {};
-  for (const key of allowedFields) {
-    if (updatedData[key] !== undefined) {
-      safeUpdate[key] = updatedData[key];
-    }
-  }
-
-  try {
-    const result = await serviceCollection.updateOne(
-      { _id: new ObjectId(id) },
-      { $set: safeUpdate }
-    );
-
-    if (result.matchedCount === 0) {
-      return res.status(404).json({ error: 'Service not found' });
-    }
-
-    res.json({ message: 'Service updated', modifiedCount: result.modifiedCount });
-  } catch (error) {
-    console.error('Error updating service:', error);
-    res.status(500).json({ error: 'Failed to update service' });
-  }
+  console.log('Updating service', id, 'with:', updatedData);
+  const result = await serviceCollection.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: updatedData }
+  );
+  console.log('Result:', result);
+  res.json(result);
 });
-
 
         // Update booking status
         app.patch('/bookings/:id', async (req, res) => {
