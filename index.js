@@ -27,6 +27,29 @@ async function run() {
 
         const serviceCollection = client.db('festivya-1').collection('services');
         const bookingCollection = client.db('festivya-1').collection('bookings');
+        const userCollection = client.db('festivya-1').collection('users');
+
+        app.post('/users', async (req, res) => {
+            const { name, email, photo } = req.body;
+
+            if (typeof name !== 'string' || !name.trim() || typeof email !== 'string' || !email.trim()) {
+                return res.status(400).json({ error: 'Name and email are required' });
+            }
+
+            const normalizedEmail = email.trim().toLowerCase();
+            const existingUser = await userCollection.findOne({ email: normalizedEmail });
+            if (existingUser) {
+                return res.status(409).json({ error: 'A user with this email already exists' });
+            }
+
+            const user = {
+                name: name.trim(),
+                email: normalizedEmail,
+                ...(typeof photo === 'string' && photo.trim() ? { photo: photo.trim() } : {}),
+            };
+            const result = await userCollection.insertOne(user);
+            return res.status(201).json(result);
+        });
 
         // getservices
 
